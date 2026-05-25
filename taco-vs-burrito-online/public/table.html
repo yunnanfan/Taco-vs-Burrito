@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌮 Taco vs Burrito — 桌面</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+:root{--bg:#1a0a2e;--panel:rgba(255,255,255,.06);--card-bg:rgba(0,0,0,.35);--accent:#ff3d6f;--gold:#ffd700;--green:#00e09e;--red:#ff4757;--text:#f0e6ff;--dim:#8b7fa8;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Fredoka',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(108,92,231,.15),transparent 60%),radial-gradient(ellipse at 80% 30%,rgba(255,61,111,.1),transparent 50%),radial-gradient(ellipse at 50% 90%,rgba(0,224,158,.08),transparent 40%);pointer-events:none;z-index:0}
+
+/* ========== LOBBY ========== */
+#lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:28px;text-align:center;padding:30px;position:relative;z-index:1}
+.logo-wrap{position:relative}
+.logo-taco,.logo-burrito{font-size:5rem;display:inline-block;animation:float 3s ease-in-out infinite}
+.logo-burrito{animation-delay:1.5s}
+.logo-vs{font-size:2.5rem;margin:0 10px;font-weight:800;background:linear-gradient(135deg,var(--gold),#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent;vertical-align:middle}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+#lobby h1{font-size:3.8rem;font-weight:800;background:linear-gradient(135deg,#ff9f43,var(--accent),#6c5ce7,var(--green));background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradShift 4s ease-in-out infinite}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#lobby .sub{color:var(--dim);font-size:1.15rem;letter-spacing:.5px}
+#qr-wrap{background:#fff;border-radius:18px;padding:18px;display:inline-block;box-shadow:0 8px 40px rgba(0,0,0,.4),0 0 60px rgba(108,92,231,.15)}
+#qr-wrap canvas{display:block}
+#qr-url{color:var(--dim);font-size:.82rem;margin-top:10px;word-break:break-all}
+.player-list{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.pl-item{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-radius:14px;padding:14px 24px;font-size:1.15rem;display:flex;align-items:center;gap:10px;border:2px solid;animation:slideUp .4s ease-out}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.start-btn{padding:18px 56px;background:linear-gradient(135deg,var(--accent),#e91e63,#ff9800);border:none;border-radius:50px;color:#fff;font-family:inherit;font-size:1.4rem;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 20px rgba(255,61,111,.35);letter-spacing:1px}
+.start-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,61,111,.5)}
+.start-btn:disabled{opacity:.35;pointer-events:none;box-shadow:none}
+.bot-btn{padding:10px 22px;border:2px solid rgba(167,139,250,.25);border-radius:30px;background:rgba(167,139,250,.08);color:#a78bfa;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s}
+.bot-btn:hover{background:rgba(167,139,250,.15);transform:translateY(-1px)}
+.bot-btn.remove{border-color:rgba(255,71,87,.2);background:rgba(255,71,87,.06);color:#ff4757;font-size:.85rem}
+.bot-btn.remove:hover{background:rgba(255,71,87,.12)}
+
+/* Emoji rain */
+.emoji-rain{position:fixed;inset:0;z-index:260;pointer-events:none;overflow:hidden}
+.rain-drop{position:absolute;font-size:3rem;animation:rainFall linear forwards;opacity:.9}
+@keyframes rainFall{0%{transform:translateY(-40px) rotate(0) scale(.6);opacity:0}10%{opacity:.9}90%{opacity:.8}100%{transform:translateY(calc(100vh + 40px)) rotate(360deg) scale(1);opacity:0}}
+.block-fx{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(255,0,0,.15);animation:blockBg .8s ease-out forwards}
+@keyframes blockBg{0%{background:rgba(255,0,0,.25)}100%{background:rgba(255,0,0,0)}}
+.block-inner{animation:blockAnim .8s ease-out forwards}
+@keyframes blockAnim{0%{transform:scale(.3) rotate(-20deg);opacity:0}20%{transform:scale(1.3) rotate(5deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{opacity:1}100%{transform:scale(.5);opacity:0}}
+.swap-fx{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.swap-inner{animation:swapAnim 1s ease-out forwards;display:flex;flex-direction:column;align-items:center;gap:10px}
+.swap-arrows{font-size:4rem;animation:swapSpin 1s ease-out forwards}
+@keyframes swapSpin{0%{transform:rotate(0) scale(.5);opacity:0}25%{transform:rotate(180deg) scale(1.2);opacity:1}50%{transform:rotate(360deg) scale(1)}100%{transform:rotate(720deg) scale(.5);opacity:0}}
+@keyframes swapAnim{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+
+/* ========== GAME ========== */
+#game{display:none;flex-direction:column;height:100vh;padding:16px;gap:12px;position:relative;z-index:1}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border-radius:var(--r);border:1px solid rgba(255,255,255,.08);position:relative;z-index:180}
+.top-bar .turn{font-size:1.6rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.turn-dot{width:12px;height:12px;border-radius:50%;display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.top-bar .info{font-size:1rem;color:var(--dim);display:flex;align-items:center;gap:14px}
+.deck-badge{background:rgba(255,255,255,.1);padding:6px 16px;border-radius:10px;font-size:.95rem;font-weight:600}
+
+.table-area{flex:1;display:grid;gap:14px;min-height:0;overflow:hidden;transition:all .4s}
+.table-2{grid-template-columns:1fr 1fr}
+.table-3{grid-template-columns:1fr 1fr 1fr}
+.table-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+
+/* ===== PLAYER PANEL ===== */
+.p-panel{background:rgba(255,255,255,.04);backdrop-filter:blur(8px);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;border:3px solid transparent;transition:all .5s ease;overflow:hidden;position:relative}
+.p-panel::before{content:'';position:absolute;inset:0;border-radius:22px;opacity:0;transition:opacity .4s;pointer-events:none}
+.p-panel.active{box-shadow:0 0 40px rgba(255,61,111,.3);transform:scale(1.03);z-index:2}
+.p-panel.active::before{opacity:1}
+.p-panel:not(.active){opacity:.75;transform:scale(.97)}
+.p-hdr{display:flex;justify-content:space-between;align-items:center}
+.p-name-wrap{display:flex;align-items:center;gap:10px}
+.p-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:3px solid}
+.p-name{font-weight:700;font-size:1.3rem}
+.p-score-badge{background:linear-gradient(135deg,rgba(255,215,0,.25),rgba(255,152,0,.2));border:2px solid rgba(255,215,0,.4);border-radius:14px;padding:8px 18px;font-weight:800;color:var(--gold);font-size:1.4rem;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.p-hand-info{font-size:.85rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+.hand-cards-icon{display:flex;gap:2px}
+.hand-card-mini{width:10px;height:14px;background:rgba(255,255,255,.15);border-radius:2px}
+.dc-badge{color:var(--red);font-weight:600}
+
+/* ===== MEAL (Taco/Burrito visual) ===== */
+.meal-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:112px;position:relative}
+.meal-visual{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px}
+.meal-base{width:100%;height:126px;background-image:url('/taco.png');background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));opacity:.95;position:relative;z-index:1}
+.meal-filling{display:flex;flex-wrap:wrap;gap:0;justify-content:center;align-items:flex-end;padding:2px 16px;min-height:42px;z-index:3;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:76%;
+  background:transparent;border:none;border-radius:0;pointer-events:auto}
+.filling-item{font-size:4rem;line-height:.85;transition:all .3s;animation:dropIn .35s ease-out, fillingFloat 2.8s ease-in-out infinite;animation-delay:0s,var(--float-delay,0s);position:relative;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));margin-left:-18px}
+.filling-item:first-child{margin-left:0}
+.filling-item.hs{filter:brightness(1.3) drop-shadow(0 0 10px rgba(255,100,0,.6))}
+.filling-item.neg{filter:grayscale(.5) brightness(.7) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+@keyframes dropIn{from{opacity:0;transform:translateY(-15px) scale(.5)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fillingFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.meal-empty{color:var(--dim);font-size:.85rem;font-style:italic;padding:4px 0}
+.hs-flames{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:.7rem;animation:flicker .3s infinite alternate}
+@keyframes flicker{from{opacity:.6;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1.1)}}
+@media (hover:hover) and (pointer:fine){
+  .filling-item::after{content:attr(data-score);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:rgba(10,8,24,.9);border:1px solid rgba(255,255,255,.2);font-size:.72rem;font-weight:700;line-height:1;color:#fff;opacity:0;pointer-events:none;transition:opacity .16s ease}
+  .filling-item:hover::after{opacity:1}
+}
+
+.game-log{background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border-radius:var(--r);padding:10px 18px;max-height:90px;overflow-y:auto;font-size:.95rem;color:var(--dim);flex-shrink:0;border:1px solid rgba(255,255,255,.06)}
+.log-entry{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}.log-entry:last-child{border:none}
+
+/* ========== OVERLAY ========== */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,5,20,.85);backdrop-filter:blur(8px);z-index:100;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.modal{background:linear-gradient(145deg,#1e1040,#15082a);border-radius:24px;padding:36px;text-align:center;max-width:580px;width:100%;border:2px solid rgba(255,215,0,.3);animation:pop .35s ease-out;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 80px rgba(108,92,231,.1)}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-size:2.2rem;margin-bottom:14px;background:linear-gradient(135deg,var(--gold),#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:1.2rem}
+.sb-row:last-child{border:none}
+.sb-rank{width:36px;font-weight:700;font-size:1.4rem}.sb-name{flex:1}.sb-pts{font-weight:700;color:var(--gold);font-size:1.1rem}
+.sb-winner{color:var(--gold)}
+.nbtn{padding:14px 36px;border:none;border-radius:50px;font-family:inherit;font-size:1.15rem;font-weight:600;cursor:pointer;color:#fff;margin:6px;transition:all .2s}
+.nbtn:hover{transform:translateY(-2px)}
+.nbtn-a{background:linear-gradient(135deg,var(--accent),#e91e63);box-shadow:0 4px 16px rgba(255,61,111,.3)}
+.nbtn-g{background:linear-gradient(135deg,#636e72,#2d3436)}
+
+/* Food fight */
+.ff-wrap{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.ff-c{background:rgba(255,255,255,.05);border-radius:20px;padding:20px 16px;text-align:center;min-width:140px;max-width:160px;flex:1;border:2.5px solid transparent;transition:all .4s}
+.ff-c.win{border-color:var(--gold);box-shadow:0 0 28px rgba(255,215,0,.3);background:rgba(255,215,0,.06)}
+.ff-c .ff-back{font-size:3.5rem;display:block}
+.ff-c .ff-front{display:none}
+.ff-c.revealed .ff-back{display:none}
+.ff-c.revealed .ff-front{display:block;animation:ffReveal .4s ease-out}
+@keyframes ffReveal{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+.ff-emoji{font-size:3rem;margin:8px 0}.ff-pname{font-size:.95rem;margin-bottom:4px;font-weight:600}.ff-cname{font-size:.85rem;color:var(--dim)}.ff-cname-cn{font-size:.95rem;font-weight:700;margin-bottom:2px}.ff-val{font-size:1.1rem;color:var(--gold);margin-top:6px;font-weight:700}
+
+/* Settings gear */
+.gear-btn{background:none;border:none;font-size:1.3rem;cursor:pointer;opacity:.35;transition:all .25s;padding:4px 8px;border-radius:8px}
+.gear-btn:hover{opacity:.8;background:rgba(255,255,255,.06)}
+.settings-menu{display:none;position:absolute;top:52px;right:14px;background:rgba(20,10,40,.95);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px;z-index:500;min-width:160px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.settings-menu.open{display:block}
+.sm-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.88rem;color:var(--dim);transition:all .15s;border:none;background:none;font-family:inherit;width:100%}
+.sm-item:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.sm-item.danger{color:var(--red)}
+.sm-item.danger:hover{background:rgba(255,71,87,.1)}
+.sm-group{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.sm-label{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--dim);margin-bottom:6px}
+.sm-label b{color:var(--text);font-size:.82rem}
+.sm-slider{width:100%;appearance:none;height:5px;border-radius:999px;background:rgba(255,255,255,.18);outline:none}
+.sm-slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid #fff;cursor:pointer}
+body.no-taco-img .meal-base{background-image:none;background:linear-gradient(180deg,#f5d6a0,#dca35c)}
+body.no-taco-img .meal-base::before{content:'🌮';display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:3.2rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.pc0{color:#ff3d6f}.pc1{color:#a78bfa}.pc2{color:#00e09e}.pc3{color:#ffd700}
+.bc0{border-color:#ff3d6f}.bc1{border-color:#a78bfa}.bc2{border-color:#00e09e}.bc3{border-color:#ffd700}
+.bg0{background:rgba(255,61,111,.12)}.bg1{background:rgba(167,139,250,.12)}.bg2{background:rgba(0,224,158,.12)}.bg3{background:rgba(255,215,0,.12)}
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <div class="logo-wrap">
+    <span class="logo-taco">🌮</span>
+    <span class="logo-vs">VS</span>
+    <span class="logo-burrito">🌯</span>
+  </div>
+  <h1>Taco vs Burrito</h1>
+  <p class="sub">📱 手机扫码 · 大屏观战</p>
+  <div id="qr-wrap"><canvas id="qr-canvas"></canvas></div>
+  <div id="qr-url"></div>
+  <div class="player-list" id="player-list"><span style="color:var(--dim)">等待玩家扫码加入…</span></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin:6px 0">
+    <button class="bot-btn" id="add-bot-btn" onclick="ws.send(JSON.stringify({type:'addBot'}))">🤖 添加电脑玩家</button>
+    <button class="bot-btn remove" id="rm-bot-btn" style="display:none" onclick="ws.send(JSON.stringify({type:'removeBot'}))">✕ 移除电脑</button>
+  </div>
+  <button class="start-btn" id="start-btn" disabled onclick="startGame()">开始游戏</button>
+</div>
+
+<div id="game">
+  <div class="top-bar" style="position:relative">
+    <div class="turn" id="g-turn"></div>
+    <div class="info" id="g-info">
+    </div>
+    <button class="gear-btn" onclick="toggleSettings()" title="设置">⚙️</button>
+    <div class="settings-menu" id="settings-menu">
+      <div class="sm-group">
+        <div class="sm-label"><span>🎵 背景音乐</span><b id="bgm-vol-text">45%</b></div>
+        <input id="bgm-vol" class="sm-slider" type="range" min="0" max="100" value="45" oninput="setBgmVolume(this.value)">
+      </div>
+      <div class="sm-group">
+        <div class="sm-label"><span>🗣️ TTS 音量</span><b id="tts-vol-text">100%</b></div>
+        <input id="tts-vol" class="sm-slider" type="range" min="0" max="100" value="100" oninput="setTtsVolume(this.value)">
+      </div>
+      <div class="sm-group">
+        <div class="sm-label"><span>🔊 游戏音效</span><b id="sfx-vol-text">70%</b></div>
+        <input id="sfx-vol" class="sm-slider" type="range" min="0" max="100" value="70" oninput="setSfxVolume(this.value)">
+      </div>
+      <button class="sm-item danger" onclick="confirmEndGame()">🛑 结束游戏</button>
+    </div>
+  </div>
+  <div class="table-area" id="table-area"></div>
+  <div class="game-log" id="g-log"></div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+const ICONS = ['🧑','👩','🧔','👧'];
+const COLORS = ['#ff3d6f','#a78bfa','#00e09e','#ffd700'];
+let ws;
+let bgmVolume = Number(localStorage.getItem('tvb_bgm_vol') || 0.45);
+let ttsVolume = Number(localStorage.getItem('tvb_tts_vol') || 1);
+let sfxVolume = Number(localStorage.getItem('tvb_sfx_vol') || 0.7);
+let audioCtx = null;
+const bgmAudio = new Audio('/pimp-bao.mp3');
+bgmAudio.loop = true;
+bgmAudio.preload = 'auto';
+bgmAudio.volume = bgmVolume;
+let tacoImageAvailable = true;
+
+bgmAudio.addEventListener('ended', function(){
+  bgmAudio.currentTime = 0;
+  bgmAudio.play().catch(function(){});
+});
+
+bgmAudio.addEventListener('error', function(){
+  var t = document.getElementById('bgm-vol-text');
+  if (t) t.textContent = '文件缺失';
+});
+
+const tacoProbe = new Image();
+tacoProbe.onload = function(){ tacoImageAvailable = true; };
+tacoProbe.onerror = function(){
+  tacoImageAvailable = false;
+  document.body.classList.add('no-taco-img');
+};
+tacoProbe.src = '/taco.png';
+
+function startGame(){
+  ensureAudioStarted();
+  ws.send(JSON.stringify({type:'startGame'}));
+}
+
+function ensureAudioStarted(){
+  bgmAudio.loop = true;
+  if (bgmAudio.paused) {
+    bgmAudio.play().catch(function(){});
+  }
+}
+
+function setBgmVolume(v){
+  bgmVolume = Math.max(0, Math.min(1, Number(v) / 100));
+  bgmAudio.volume = bgmVolume;
+  localStorage.setItem('tvb_bgm_vol', String(bgmVolume));
+  var t = document.getElementById('bgm-vol-text');
+  if (t) t.textContent = Math.round(bgmVolume * 100) + '%';
+}
+
+function setTtsVolume(v){
+  ttsVolume = Math.max(0, Math.min(1, Number(v) / 100));
+  localStorage.setItem('tvb_tts_vol', String(ttsVolume));
+  var t = document.getElementById('tts-vol-text');
+  if (t) t.textContent = Math.round(ttsVolume * 100) + '%';
+}
+
+function setSfxVolume(v){
+  sfxVolume = Math.max(0, Math.min(1, Number(v) / 100));
+  localStorage.setItem('tvb_sfx_vol', String(sfxVolume));
+  var t = document.getElementById('sfx-vol-text');
+  if (t) t.textContent = Math.round(sfxVolume * 100) + '%';
+}
+
+function playCardSfx(){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.001, sfxVolume * 0.16), now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  } catch(e) {}
+}
+
+function initAudioSettingsUI(){
+  var bgm = document.getElementById('bgm-vol');
+  var tts = document.getElementById('tts-vol');
+  var sfx = document.getElementById('sfx-vol');
+  if (bgm) bgm.value = String(Math.round(bgmVolume * 100));
+  if (tts) tts.value = String(Math.round(ttsVolume * 100));
+  if (sfx) sfx.value = String(Math.round(sfxVolume * 100));
+  setBgmVolume(Math.round(bgmVolume * 100));
+  setTtsVolume(Math.round(ttsVolume * 100));
+  setSfxVolume(Math.round(sfxVolume * 100));
+}
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+  ws.onopen = () => ws.send(JSON.stringify({type:'registerTable'}));
+  ws.onmessage = e => handleMsg(JSON.parse(e.data));
+  ws.onclose = () => setTimeout(connect, 2000);
+}
+
+function handleMsg(d) {
+  switch(d.type) {
+    case 'config': showQR(d); break;
+    case 'lobby': showLobby(d); break;
+    case 'state': showGame(d); break;
+    case 'gameOver': showGameOver(d); break;
+    case 'foodFightResult': showFoodFight(d); break;
+    case 'cardPlayed': speakCard(d.cardName); playCardSfx(); if(d.effect)showEmojiRain(d.effect); break;
+    case 'noBuenoBlocked': showBlockFX(d.blockerName); break;
+    case 'orderEnvySwap': showSwapFX(d.name1,d.name2); break;
+    case 'trashPandaPicked': showTrashFX(); break;
+  }
+}
+
+function speakCard(name){try{var u=new SpeechSynthesisUtterance(name);u.lang='zh-CN';u.rate=1;u.volume=ttsVolume;speechSynthesis.speak(u);}catch(e){}}
+function showEmojiRain(emoji){
+  var el=document.createElement('div');el.className='emoji-rain';
+  var drops='';
+  for(var i=0;i<30;i++){
+    var left=Math.random()*95;var dur=1.2+Math.random()*1.5;var delay=Math.random()*0.6;var size=2+Math.random()*2;
+    drops+='<div class="rain-drop" style="left:'+left+'%;animation-duration:'+dur+'s;animation-delay:'+delay+'s;font-size:'+size+'rem">'+emoji+'</div>';
+  }
+  el.innerHTML=drops;document.body.appendChild(el);
+  setTimeout(function(){el.remove();},3500);
+}
+function showBlockFX(name){
+  var el=document.createElement('div');el.className='block-fx';
+  el.innerHTML='<div class="block-inner"><div style="font-size:6rem">🚫</div><div style="font-size:1.8rem;font-weight:700;color:var(--red);margin-top:8px">'+(name||'')+' 阻挡了！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1000);
+}
+function showSwapFX(n1,n2){
+  var el=document.createElement('div');el.className='swap-fx';
+  el.innerHTML='<div class="swap-inner"><div style="font-size:1.5rem;font-weight:600">'+(n1||'')+'</div><div class="swap-arrows">🔄</div><div style="font-size:1.5rem;font-weight:600">'+(n2||'')+'</div><div style="font-size:1rem;color:var(--dim);margin-top:4px">餐和手牌交换！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1200);
+}
+function showTrashFX(){
+  var el=document.createElement('div');el.className='emoji-rain';
+  var drops='';for(var i=0;i<10;i++){var l=Math.random()*95;var d2=1+Math.random();var dl=Math.random()*0.3;drops+='<div class="rain-drop" style="left:'+l+'%;animation-duration:'+d2+'s;animation-delay:'+dl+'s;font-size:2.5rem">🦝</div>';}
+  el.innerHTML=drops;document.body.appendChild(el);
+  setTimeout(function(){el.remove();},2000);
+}
+
+function showQR(d) {
+  const url = `http://${d.ip}:${d.port}/player.html`;
+  document.getElementById('qr-url').textContent = url;
+  QRCode.toCanvas(document.getElementById('qr-canvas'), url, {width:220,margin:1,color:{dark:'#1a0a2e',light:'#ffffff'}});
+}
+
+function showLobby(d) {
+  document.getElementById('lobby').style.display = 'flex';
+  document.getElementById('game').style.display = 'none';
+  const pl = document.getElementById('player-list');
+  if (d.players.length === 0) {
+    pl.innerHTML = '<span style="color:var(--dim)">等待玩家扫码加入…</span>';
+  } else {
+    pl.innerHTML = d.players.map((p,i) =>
+      `<div class="pl-item bc${i}" style="animation-delay:${i*0.1}s"><span style="color:${COLORS[i]}">${ICONS[i]} ${esc(p.name)}</span> <span style="font-size:1.4rem">${p.mealEmoji}</span>${p.isBot?'<span style="font-size:.7rem;color:var(--dim);display:block">电脑玩家</span>':''}</div>`
+    ).join('');
+  }
+  const hasBots = d.players.some(p => p.isBot);
+  const addBtn = document.getElementById('add-bot-btn');
+  const rmBtn = document.getElementById('rm-bot-btn');
+  addBtn.style.display = d.players.length >= 4 ? 'none' : '';
+  rmBtn.style.display = hasBots ? '' : 'none';
+  const btn = document.getElementById('start-btn');
+  btn.disabled = d.players.length < 2;
+  btn.textContent = d.players.length < 2 ? '等待更多玩家…' : `🎮 开始游戏 (${d.players.length}人)`;
+}
+
+// ========== Meal rendering helper ==========
+function renderMealVisual(meal, mealEmoji) {
+  const hsCount = meal.filter(c => c.type === 'hotsauce').length;
+
+  const fillings = meal.map((c, idx) => {
+    const emoji = c.name.split(' ')[0];
+    let cls = 'filling-item';
+    if (c.type === 'hotsauce') cls += ' hs';
+    if (c.type === 'tummy') cls += ' neg';
+    const tip = c.name.split(' ').slice(1).join(' ');
+    const scoreText = c.type === 'hotsauce' ? '×2' : (typeof c.val === 'number' ? `${c.val > 0 ? '+' : ''}${c.val}` : '');
+    return `<span class="${cls}" title="${tip}" data-score="${scoreText}" style="--float-delay:${(idx % 7) * 0.14}s">${emoji}</span>`;
+  }).join('');
+
+  const flames = hsCount > 0 ? '<div class="hs-flames">' + '🔥'.repeat(hsCount) + '</div>' : '';
+  const fillingBody = fillings || '<div class="meal-empty">还没有食材…</div>';
+
+  return `<div class="meal-visual">
+    ${flames}
+    <div class="meal-base"></div>
+    <div class="meal-filling">${fillingBody}</div>
+  </div>`;
+}
+
+function showGame(d) {
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  ensureAudioStarted();
+
+  const cp = d.players[d.currentPlayer];
+  document.getElementById('g-turn').innerHTML = `<span class="turn-dot" style="background:${COLORS[d.currentPlayer]}"></span><span class="pc${d.currentPlayer}">${ICONS[d.currentPlayer]} ${esc(cp.name)}</span> 的回合`;
+
+  document.getElementById('g-info').innerHTML = `
+    <span class="deck-badge">🃏 牌堆 ${d.deckCount}</span>
+    <span class="deck-badge">🗑️ 弃牌 ${d.trashCount}</span>
+    ${d.finalRound?'<span class="deck-badge" style="color:var(--red)">⚡ 最终阶段</span>':''}`;
+
+  const area = document.getElementById('table-area');
+  area.className = 'table-area table-' + d.players.length;
+  area.innerHTML = d.players.map((p,i) => {
+    const active = i === d.currentPlayer;
+    const handMinis = Array.from({length: Math.min(p.handCount,8)}, () => '<div class="hand-card-mini"></div>').join('');
+
+    return `<div class="p-panel ${active?'active':''}" style="${active?`border-color:${COLORS[i]}`:''}" >
+      <div class="p-hdr">
+        <div class="p-name-wrap">
+          <div class="p-avatar bg${i}" style="border-color:${COLORS[i]}">${ICONS[i]}</div>
+          <div>
+            <div class="p-name pc${i}">${esc(p.name)}</div>
+            <div class="p-hand-info">
+              <div class="hand-cards-icon">${handMinis}</div>
+              <span>${p.handCount}张</span>
+              ${!p.connected?'<span class="dc-badge">⚠️ 离线</span>':''}
+            </div>
+          </div>
+        </div>
+        <div class="p-score-badge">⭐ ${p.score}分</div>
+      </div>
+      <div class="meal-wrap">${renderMealVisual(p.meal, p.mealEmoji)}</div>
+    </div>`;
+  }).join('');
+
+  const log = document.getElementById('g-log');
+  log.innerHTML = (d.log||[]).map(l => `<div class="log-entry">${esc(l)}</div>`).join('');
+}
+
+function showGameOver(d) {
+  const medals = ['🥇','🥈','🥉','4️⃣'];
+  const rows = d.rankings.map((r,i) => {
+    const mealIcons = r.meal.length === 0 ? '空餐' : r.meal.map(c => c.name.split(' ')[0]).join('');
+    return `<div class="sb-row ${r.isWinner?'sb-winner':''}">
+      <span class="sb-rank">${medals[i]}</span>
+      <span class="sb-name pc${r.index}">${ICONS[r.index]} ${esc(r.name)} ${r.mealEmoji}</span>
+      <span class="sb-pts">${r.score}分</span>
+    </div>
+    <div style="font-size:.9rem;padding:0 0 8px 40px;opacity:.6">${mealIcons}</div>`;
+  }).join('');
+
+  const winner = d.rankings.find(r => r.isWinner);
+  document.getElementById('modal').innerHTML = `
+    <h2>${d.rankings.filter(r=>r.isWinner).length>1?'🤝 平局！':'🎉 '+esc(winner.name)+' 获胜！'}</h2>
+    <div style="margin:18px 0">${rows}</div>
+    <button class="nbtn nbtn-a" onclick="ws.send(JSON.stringify({type:'newGame'}));hide()">🔄 再来一局</button>`;
+  show();
+}
+
+const CN_T={'Order Envy':'嫉妒交换','Crafty Crow':'狡猾乌鸦','Trash Panda':'浣熊翻垃圾','Food Fight':'美食大战','No Bueno':'阻挡','Health Inspector':'卫生检查员','Hot Sauce Boss':'辣酱王','Tummy Ache':'胃痛','Gummy Bears':'小熊软糖','Goldfish':'小金鱼饼干','Candy Corn':'玉米糖','Jelly Beans':'果冻豆','Pickles':'泡菜','Popcorn':'爆米花','Cotton Candy':'棉花糖','Cheerios':'麦圈','Mac & Cheese':'芝士通心粉','Cookie Dough':'曲奇面团','Ice Cream':'冰淇淋','Hot Dog':'热狗','Pizza':'披萨','Pancakes':'松饼','Cupcake':'纸杯蛋糕','French Fries':'薯条','Month Old Sushi':'过期寿司','Wasabi':'芥末','Lobster':'龙虾','Wagyu Beef':'和牛','Choco Fondue':'巧克力锅','Fried Squid':'炸鱿鱼','Truffle Butter':'松露黄油','Birthday Cake':'生日蛋糕'};
+function cnT(e){return CN_T[e]||e;}
+
+function showFoodFight(d) {
+  const cards = d.flipped.map((f,i) => {
+    const isW = f.playerIndex === d.winnerIndex;
+    const en = f.card.name.split(' ').slice(1).join(' ');
+    return `<div class="ff-c ${isW?'win':''}" id="fft-${i}">
+      <div class="ff-back">🃏</div>
+      <div class="ff-front">
+        <div class="ff-pname pc${f.playerIndex}">${ICONS[f.playerIndex]} ${esc(f.playerName)}</div>
+        <div class="ff-emoji">${f.card.name.split(' ')[0]}</div>
+        <div class="ff-cname-cn">${cnT(en)}</div>
+        <div class="ff-cname">${en}</div>
+        <div class="ff-val">${f.card.type==='food'?'+'+f.card.val+'分':'0分'}</div>
+        ${isW?'<div style="color:var(--gold);font-weight:700;margin-top:6px;font-size:1.4rem">🏆 胜</div>':''}
+      </div>
+    </div>`;
+  }).join('');
+  const winnerName = esc(d.flipped.find(f=>f.playerIndex===d.winnerIndex)?.playerName||'');
+  document.getElementById('modal').innerHTML = `
+    <h2>🥊 美食大战！ <span style="font-size:.6em;opacity:.5">Food Fight</span></h2>
+    <p style="color:var(--dim)">每人翻一张牌比食材分数！</p>
+    <div class="ff-wrap">${cards}</div>
+    <p style="color:var(--dim)">等待 ${winnerName} 选牌…</p>`;
+  show();
+  d.flipped.forEach((f,idx) => {
+    setTimeout(() => { const el=document.getElementById('fft-'+idx); if(el)el.classList.add('revealed'); }, 500+idx*600);
+  });
+  setTimeout(() => { if(document.getElementById('modal').innerHTML.includes('美食大战')) hide(); }, 12000);
+}
+
+function show(){document.getElementById('overlay').classList.add('on')}
+function hide(){document.getElementById('overlay').classList.remove('on')}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function toggleSettings(){
+  document.getElementById('settings-menu').classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.gear-btn')&&!e.target.closest('.settings-menu'))
+    document.getElementById('settings-menu').classList.remove('open');
+});
+document.addEventListener('pointerdown', ensureAudioStarted, {once:true});
+function confirmEndGame(){
+  document.getElementById('settings-menu').classList.remove('open');
+  document.getElementById('modal').innerHTML=`
+    <h2>结束游戏？</h2>
+    <p style="color:var(--dim);margin:12px 0">将终止当前游戏并返回大厅</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
+      <button class="nbtn nbtn-a" onclick="ws.send(JSON.stringify({type:'endGame'}));hide()">确认结束</button>
+      <button class="nbtn nbtn-g" onclick="hide()">取消</button>
+    </div>`;
+  show();
+}
+
+initAudioSettingsUI();
+connect();
+</script>
+</body>
+</html>

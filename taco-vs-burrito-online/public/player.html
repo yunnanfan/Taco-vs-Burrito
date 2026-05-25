@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🌮 TvB Player</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+:root{--bg:#0f0720;--accent:#ff3d6f;--gold:#ffd700;--green:#00e09e;--red:#ff4757;--text:#f0e6ff;--dim:#7a6f99;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Fredoka',sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;-webkit-tap-highlight-color:transparent;user-select:none;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 20% 90%,rgba(108,92,231,.15),transparent 50%),
+  radial-gradient(ellipse at 80% 10%,rgba(255,61,111,.1),transparent 45%),
+  radial-gradient(ellipse at 50% 50%,rgba(0,224,158,.05),transparent 60%);pointer-events:none;z-index:0}
+.view{display:none;height:100vh;height:100dvh;flex-direction:column;position:relative;z-index:1}.view.on{display:flex}
+
+/* ========== JOIN ========== */
+#join{align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
+.join-logo .jl-taco,.join-logo .jl-burrito{font-size:3.5rem;display:inline-block;animation:jfloat 2.5s ease-in-out infinite}
+.join-logo .jl-burrito{animation-delay:1.2s}
+.join-logo .jl-vs{font-size:1.6rem;font-weight:800;margin:0 8px;background:linear-gradient(135deg,var(--gold),#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent;vertical-align:middle}
+@keyframes jfloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+#join h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,#ff9f43,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.join-box{background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border-radius:20px;padding:24px;width:100%;max-width:340px;border:1px solid rgba(255,255,255,.06)}
+.join-box input{width:100%;padding:14px 18px;border:2px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.3);color:var(--text);font-family:inherit;font-size:1.15rem;outline:none}
+.join-box input:focus{border-color:var(--accent)}
+.name-row{display:flex;gap:8px;margin-bottom:14px}
+.name-row input{flex:1;margin-bottom:0}
+.dice-btn{width:50px;height:50px;border-radius:12px;border:2px solid rgba(255,215,0,.2);background:rgba(255,215,0,.06);color:var(--gold);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.dice-btn:active{transform:scale(.88) rotate(180deg);background:rgba(255,215,0,.15)}
+.meal-sel{display:flex;gap:16px;justify-content:center;margin-bottom:18px}
+.meal-sel button{width:120px;height:120px;border-radius:20px;border:3px solid rgba(255,255,255,.08);background:rgba(0,0,0,.25);cursor:pointer;transition:all .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.meal-sel button .ms-emoji{font-size:3.5rem}
+.meal-sel button .ms-label{font-size:.8rem;color:var(--dim);font-weight:600}
+.meal-sel button.on{border-color:var(--gold);background:rgba(255,215,0,.1);transform:scale(1.08);box-shadow:0 0 24px rgba(255,215,0,.25)}
+.meal-sel button.on .ms-label{color:var(--gold)}
+.btn{padding:16px 40px;border:none;border-radius:50px;font-family:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;color:#fff;transition:all .15s;-webkit-tap-highlight-color:transparent;letter-spacing:.5px}
+.btn:active{transform:scale(.93)}
+.btn-a{background:linear-gradient(135deg,var(--accent),#e91e63);box-shadow:0 4px 16px rgba(255,61,111,.3)}
+.btn-g{background:linear-gradient(135deg,var(--green),#00cec9);box-shadow:0 4px 12px rgba(0,224,158,.2)}
+.btn-gr{background:linear-gradient(135deg,#3a3050,#252040)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#f39c12);color:#1a0a2e;box-shadow:0 4px 12px rgba(255,215,0,.25)}
+.btn-sm{padding:12px 24px;font-size:.95rem}
+
+/* ========== TUTORIAL ========== */
+#tutorial{align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.tut-box{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border-radius:22px;padding:24px;max-width:380px;width:100%;border:1px solid rgba(255,255,255,.06);max-height:85vh;overflow-y:auto}
+.tut-box h2{font-size:1.5rem;text-align:center;margin-bottom:16px;background:linear-gradient(135deg,var(--gold),#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tut-section{margin-bottom:14px}
+.tut-section h3{font-size:1rem;font-weight:700;margin-bottom:6px}
+.tut-section p{font-size:.85rem;color:var(--dim);line-height:1.5;margin-bottom:4px}
+.tut-card-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.tut-chip{background:rgba(255,255,255,.06);padding:6px 12px;border-radius:10px;font-size:.8rem;display:flex;align-items:center;gap:4px}
+.tut-chip.green{border:1px solid rgba(0,224,158,.2);color:var(--green)}
+.tut-chip.red{border:1px solid rgba(255,71,87,.2);color:var(--red)}
+.tut-chip.gold{border:1px solid rgba(255,215,0,.2);color:var(--gold)}
+.tut-chip.purple{border:1px solid rgba(167,139,250,.2);color:#a78bfa}
+.tut-btns{display:flex;gap:10px;justify-content:center;margin-top:18px}
+
+/* ========== WAITING ========== */
+#waiting{align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
+#waiting .emoji{font-size:4.5rem;animation:jfloat 3s ease-in-out infinite}
+
+/* ========== GAME PLAY ========== */
+#play{padding:0;gap:0;overflow:hidden}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:rgba(0,0,0,.3);flex-shrink:0}
+.tb-turn{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.tb-info{font-size:.7rem;color:var(--dim);display:flex;gap:8px}
+.tb-badge{background:rgba(255,255,255,.06);padding:2px 8px;border-radius:6px}
+.status-bar{padding:6px 14px;flex-shrink:0;text-align:center;font-size:.82rem;font-weight:600;display:none;animation:fadeIn .2s}
+.status-bar.on{display:block}
+.status-bar.waiting{background:rgba(167,139,250,.12);color:#a78bfa}
+.status-bar.info{background:rgba(0,224,158,.1);color:var(--green)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.score-strip{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;flex-shrink:0;background:rgba(0,0,0,.2)}
+.ss-item{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;font-size:.85rem;display:flex;align-items:center;gap:6px;flex-shrink:0;border:2px solid transparent;transition:all .3s}
+.ss-item.me{background:rgba(255,61,111,.08);border-color:rgba(255,61,111,.15)}
+.ss-item.active{border-color:var(--accent);background:rgba(255,61,111,.12);transform:scale(1.05)}
+.ss-score{font-size:1.1rem;font-weight:800;color:var(--gold);min-width:40px;text-align:right}
+
+/* Meal — sandwich */
+.meal-bar{padding:8px 12px;flex-shrink:0;background:rgba(0,0,0,.1)}
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.meal-title{font-size:.82rem;font-weight:600}
+.meal-pts{color:var(--gold);font-weight:700;font-size:.9rem}
+.meal-visual{display:flex;flex-direction:column;align-items:center;gap:0;min-height:100px;position:relative;width:100%;max-width:340px}
+.meal-base{width:100%;height:100px;background-image:url('/taco.png');background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));opacity:.95;position:relative;z-index:1}
+.filling-tray{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:0;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding:2px 14px;min-height:36px;width:78%;
+  background:transparent;border:none;border-radius:0;z-index:3;pointer-events:none}
+.fi{font-size:3.6rem;line-height:.85;animation:dropIn .3s ease-out, fillingFloat 2.8s ease-in-out infinite;animation-delay:0s,var(--float-delay,0s);filter:drop-shadow(0 1px 3px rgba(0,0,0,.3));margin-left:-16px}
+.fi:first-child{margin-left:0}
+.fi.hs{filter:brightness(1.3) drop-shadow(0 0 8px rgba(255,100,0,.5))}
+.fi.neg{filter:grayscale(.5) brightness(.7) drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.hs-flames{font-size:.7rem;animation:flicker .3s infinite alternate;position:absolute;top:-10px;left:50%;transform:translateX(-50%)}
+@keyframes dropIn{from{opacity:0;transform:translateY(-10px) scale(.5)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fillingFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes flicker{from{opacity:.6;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1.1)}}
+.meal-empty{color:var(--dim);font-size:.75rem;font-style:italic;padding:2px 0}
+body.no-taco-img .meal-base{background-image:none;background:linear-gradient(180deg,#f5d6a0,#dca35c)}
+body.no-taco-img .meal-base::before{content:'🌮';display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:2.4rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+
+.play-zone{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.draw-zone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;background:rgba(15,7,32,.85);backdrop-filter:blur(6px);animation:fadeIn .25s ease-out}
+.draw-btn{width:150px;height:150px;border-radius:50%;border:none;background:linear-gradient(145deg,var(--accent),#e91e63,#ff5722);box-shadow:0 0 40px rgba(255,61,111,.4),0 0 80px rgba(255,61,111,.15);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:3.8rem;transition:all .15s;animation:drawPulse 2s ease-in-out infinite}
+.draw-btn:active{transform:scale(.88);box-shadow:0 0 20px rgba(255,61,111,.6)}
+@keyframes drawPulse{0%,100%{box-shadow:0 0 40px rgba(255,61,111,.4),0 0 80px rgba(255,61,111,.15)}50%{box-shadow:0 0 50px rgba(255,61,111,.6),0 0 100px rgba(255,61,111,.25)}}
+.draw-label{font-size:1.3rem;font-weight:700;color:#fff;letter-spacing:1px}
+.draw-sub{font-size:.8rem;color:var(--dim)}
+.wait-zone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:8;background:rgba(15,7,32,.6);backdrop-filter:blur(4px)}
+.wait-anim{display:flex;gap:6px}
+.wait-dot{width:10px;height:10px;border-radius:50%;background:var(--dim);animation:waitBounce 1.4s ease-in-out infinite}
+.wait-dot:nth-child(2){animation-delay:.15s}.wait-dot:nth-child(3){animation-delay:.3s}
+@keyframes waitBounce{0%,80%,100%{transform:scale(.6);opacity:.3}40%{transform:scale(1);opacity:1}}
+.wait-text{font-size:1rem;color:var(--dim);font-weight:600}
+.wait-who{font-size:.85rem;color:rgba(255,255,255,.3)}
+.hand-wrap{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 0 0}
+.hand-header{display:flex;justify-content:space-between;align-items:center;padding:0 14px 4px}
+.hand-title{font-size:.85rem;font-weight:600;color:var(--dim)}
+.hand-hint{font-size:.8rem;font-weight:700;color:var(--accent)}
+.hand-scroll-wrap{flex:1;position:relative;min-height:0}
+.hand-scroll-wrap::before,.hand-scroll-wrap::after{content:'';position:absolute;top:0;bottom:0;width:28px;z-index:5;pointer-events:none;transition:opacity .3s}
+.hand-scroll-wrap::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+.hand-scroll-wrap::after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+.hand-scroll-wrap.no-left::before{opacity:0}
+.hand-scroll-wrap.no-right::after{opacity:0}
+.scroll-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;font-size:1.4rem;color:rgba(255,255,255,.35);pointer-events:none}
+.scroll-arrow.left{left:4px;animation:arrowPulseL 1.5s ease-in-out infinite}
+.scroll-arrow.right{right:4px;animation:arrowPulse 1.5s ease-in-out infinite}
+@keyframes arrowPulse{0%,100%{opacity:.2;transform:translateY(-50%)}50%{opacity:.7;transform:translateY(-50%) translateX(4px)}}
+@keyframes arrowPulseL{0%,100%{opacity:.2;transform:translateY(-50%)}50%{opacity:.7;transform:translateY(-50%) translateX(-4px)}}
+.hand-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 14px 10px;height:100%;align-items:stretch;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.hand-scroll::-webkit-scrollbar{height:0}
+.card{min-width:140px;max-width:140px;border-radius:16px;cursor:pointer;transition:all .2s;border:2.5px solid;flex-shrink:0;position:relative;display:flex;flex-direction:column;scroll-snap-align:center;overflow:hidden;animation:cardDeal .4s ease-out backwards}
+@keyframes cardDeal{0%{transform:translateY(60px) scale(.5) rotate(-10deg);opacity:0}60%{transform:translateY(-8px) scale(1.05) rotate(2deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
+.card:active{transform:scale(.94)}
+.card.sel{transform:translateY(-12px);box-shadow:0 12px 30px rgba(255,61,111,.4)}
+.card.dis{opacity:.2;pointer-events:none}
+.card.t-food{background:linear-gradient(170deg,#0a2e22,#145038,#0d3828);border-color:rgba(0,224,158,.3)}
+.card.t-food.sel{border-color:var(--green);box-shadow:0 12px 30px rgba(0,224,158,.35)}
+.card.t-tummy{background:linear-gradient(170deg,#2e0a18,#501a2e,#3d0d20);border-color:rgba(255,71,87,.3)}
+.card.t-tummy.sel{border-color:var(--red);box-shadow:0 12px 30px rgba(255,71,87,.35)}
+.card.t-hotsauce{background:linear-gradient(170deg,#2e2200,#503d00,#3d2e00);border-color:rgba(255,215,0,.3)}
+.card.t-hotsauce.sel{border-color:var(--gold);box-shadow:0 12px 30px rgba(255,215,0,.35)}
+.card.t-action{background:linear-gradient(170deg,#150a30,#251550,#1a0d3d);border-color:rgba(167,139,250,.3)}
+.card.t-action.sel{border-color:#a78bfa;box-shadow:0 12px 30px rgba(167,139,250,.35)}
+.card-top{padding:8px 8px 4px;text-align:center;position:relative}
+.card-emoji{font-size:2.6rem;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.card-badge{position:absolute;top:6px;right:6px;font-size:.55rem;padding:2px 8px;border-radius:8px;font-weight:700;border:1px solid}
+.card-badge.food{background:rgba(0,224,158,.12);color:var(--green);border-color:rgba(0,224,158,.2)}
+.card-badge.tummy{background:rgba(255,71,87,.12);color:var(--red);border-color:rgba(255,71,87,.2)}
+.card-badge.hotsauce{background:rgba(255,215,0,.12);color:var(--gold);border-color:rgba(255,215,0,.2)}
+.card-badge.action{background:rgba(167,139,250,.12);color:#a78bfa;border-color:rgba(167,139,250,.2)}
+.card-body{padding:2px 8px 8px;text-align:center;flex:1;display:flex;flex-direction:column;gap:2px}
+.card-name{font-size:.9rem;font-weight:700;line-height:1.1}
+.card-val{font-size:1rem;font-weight:800}
+.card-val.pos{color:var(--green)}.card-val.neg{color:var(--red)}.card-val.special{color:var(--gold)}
+.card-desc{font-size:.72rem;color:rgba(255,255,255,.55);line-height:1.25;padding:3px 4px;background:rgba(255,255,255,.04);border-radius:6px}
+.action-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;flex-shrink:0;padding:8px 12px;background:rgba(0,0,0,.25)}
+.target-zone{position:absolute;inset:0;z-index:9;background:rgba(15,7,32,.92);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;padding:20px 16px;animation:fadeIn .2s ease-out}
+.target-title{font-size:1.2rem;font-weight:700;margin-bottom:14px}
+.target-grid{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;flex:1;justify-content:center}
+.target-card{background:rgba(255,255,255,.04);border:2px solid;border-radius:16px;padding:16px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .15s;position:relative;overflow:hidden}
+.target-card:active{transform:scale(.96);background:rgba(255,255,255,.08)}
+.target-card::after{content:'👉';position:absolute;right:16px;font-size:1.1rem;opacity:.3}
+.tc-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:2.5px solid;flex-shrink:0}
+.tc-info{flex:1}
+.tc-name{font-weight:700;font-size:1.05rem;margin-bottom:3px}
+.tc-meal-preview{display:flex;gap:2px;align-items:center;font-size:1rem;margin-bottom:2px}
+.tc-score{color:var(--gold);font-weight:700;font-size:.85rem}
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,5,20,.9);backdrop-filter:blur(8px);z-index:100;align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex}
+.modal{background:linear-gradient(145deg,#1e1040,#15082a);border-radius:22px;padding:26px;text-align:center;max-width:400px;width:100%;border:2px solid rgba(255,215,0,.25);animation:pop .3s ease-out;max-height:88vh;overflow-y:auto;box-shadow:0 16px 50px rgba(0,0,0,.5)}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-size:1.5rem;margin-bottom:12px;background:linear-gradient(135deg,var(--gold),#ff9f43);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.modal h3{font-size:1rem;color:var(--dim);margin-bottom:8px}
+.modal p{color:var(--dim);margin-bottom:10px;font-size:.9rem}
+.pick-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.pick-item{background:rgba(255,255,255,.05);border-radius:16px;padding:16px 12px;cursor:pointer;border:2px solid transparent;transition:all .2s;text-align:center;min-width:100px;max-width:140px;flex:1}
+.pick-item:active{border-color:var(--gold);background:rgba(255,215,0,.06);transform:scale(.94)}
+.ff-stage{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.ff-card{background:rgba(255,255,255,.04);border-radius:18px;padding:16px;text-align:center;min-width:110px;max-width:140px;flex:1;border:2.5px solid transparent;transition:all .4s}
+.ff-card.win{border-color:var(--gold);box-shadow:0 0 24px rgba(255,215,0,.3);background:rgba(255,215,0,.06)}
+.ff-card .ff-back{font-size:3rem;display:block}
+.ff-card .ff-front{display:none}
+.ff-card.revealed .ff-back{display:none}
+.ff-card.revealed .ff-front{display:block;animation:cardReveal .4s ease-out}
+@keyframes cardReveal{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:linear-gradient(135deg,#1e1040,#15082a);border:1px solid rgba(255,215,0,.3);border-radius:14px;padding:10px 20px;z-index:200;font-weight:600;transition:transform .35s;text-align:center;max-width:90%;font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.card-splash{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:splashBg .9s ease-out forwards}
+@keyframes splashBg{0%{background:rgba(0,0,0,0)}15%{background:rgba(0,0,0,.5)}70%{background:rgba(0,0,0,.5)}100%{background:rgba(0,0,0,0)}}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:6px;animation:splashCard .9s ease-out forwards}
+@keyframes splashCard{0%{transform:scale(.3) translateY(60px);opacity:0}12%{transform:scale(1.15) translateY(0);opacity:1}20%{transform:scale(1) translateY(0)}75%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.6) translateY(-120px);opacity:0}}
+.splash-emoji{font-size:5rem;filter:drop-shadow(0 4px 20px rgba(0,0,0,.6))}
+.splash-label{font-size:1.3rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.splash-sub{font-size:.85rem;color:var(--dim)}
+.splash-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:3px solid;animation:splashRing .7s ease-out forwards;opacity:0}
+@keyframes splashRing{0%{transform:scale(.3);opacity:.8}100%{transform:scale(2.5);opacity:0}}
+.splash-particles{position:absolute;width:200px;height:200px}
+.sp{position:absolute;width:8px;height:8px;border-radius:50%;left:50%;top:50%;animation:particleFly .7s ease-out forwards}
+@keyframes particleFly{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(0);opacity:0}}
+.discard-splash{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.discard-inner{display:flex;flex-direction:column;align-items:center;gap:6px;animation:discardAnim .6s ease-out forwards}
+@keyframes discardAnim{0%{transform:scale(.5) rotate(0);opacity:0}15%{transform:scale(1) rotate(0);opacity:.9}50%{transform:scale(.9) rotate(8deg);opacity:.7}100%{transform:scale(.3) translateY(80px) rotate(20deg);opacity:0}}
+/* Emoji rain */
+.emoji-rain{position:fixed;inset:0;z-index:260;pointer-events:none;overflow:hidden}
+.rain-drop{position:absolute;font-size:2.2rem;animation:rainFall linear forwards;opacity:.9}
+@keyframes rainFall{0%{transform:translateY(-40px) rotate(0) scale(.6);opacity:0}10%{opacity:.9}90%{opacity:.8}100%{transform:translateY(calc(100vh + 40px)) rotate(360deg) scale(1);opacity:0}}
+/* Block effect */
+.block-fx{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(255,0,0,.15);animation:blockBg .8s ease-out forwards}
+@keyframes blockBg{0%{background:rgba(255,0,0,.25)}100%{background:rgba(255,0,0,0)}}
+.block-inner{animation:blockAnim .8s ease-out forwards}
+@keyframes blockAnim{0%{transform:scale(.3) rotate(-20deg);opacity:0}20%{transform:scale(1.3) rotate(5deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{opacity:1}100%{transform:scale(.5);opacity:0}}
+/* Swap effect */
+.swap-fx{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.swap-inner{animation:swapAnim 1s ease-out forwards;display:flex;flex-direction:column;align-items:center;gap:10px}
+.swap-arrows{font-size:3rem;animation:swapSpin 1s ease-out forwards}
+@keyframes swapSpin{0%{transform:rotate(0) scale(.5);opacity:0}25%{transform:rotate(180deg) scale(1.2);opacity:1}50%{transform:rotate(360deg) scale(1)}100%{transform:rotate(720deg) scale(.5);opacity:0}}
+@keyframes swapAnim{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.sb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:1.05rem}
+.sb-row:last-child{border:none}.sb-rank{width:30px;font-weight:700;font-size:1.2rem}.sb-name{flex:1}.sb-pts{font-weight:700;color:var(--gold)}.sb-winner{color:var(--gold)}
+::-webkit-scrollbar{width:3px;height:0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.pc0{color:#ff3d6f}.pc1{color:#a78bfa}.pc2{color:#00e09e}.pc3{color:#ffd700}
+</style>
+</head>
+<body>
+
+<div id="join" class="view on">
+  <div class="join-logo"><span class="jl-taco">🌮</span><span class="jl-vs">VS</span><span class="jl-burrito">🌯</span></div>
+  <h1>Taco vs Burrito</h1>
+  <div class="join-box">
+    <div class="name-row">
+      <input type="text" id="inp-name" placeholder="你的名字" maxlength="10" autocomplete="off">
+      <button class="dice-btn" onclick="rollName()" title="随机名字">🎲</button>
+    </div>
+    <div class="meal-sel">
+      <button id="sel-taco" class="on" onclick="pickMeal('taco')"><span class="ms-emoji">🌮</span><span class="ms-label">Taco</span></button>
+      <button id="sel-burrito" onclick="pickMeal('burrito')"><span class="ms-emoji">🌯</span><span class="ms-label">Burrito</span></button>
+    </div>
+    <button class="btn btn-a" style="width:100%" onclick="doJoin()">加入游戏</button>
+  </div>
+</div>
+
+<div id="tutorial" class="view">
+  <div class="tut-box">
+    <h2>🌮 游戏介绍</h2>
+    <div class="tut-section"><h3>🎯 目标</h3><p>往你的 Taco/Burrito 里塞食材，回合结束时<strong style="color:var(--gold)">总分最高</strong>的玩家获胜！</p></div>
+    <div class="tut-section"><h3>📋 每回合流程</h3><p>① 抽一张牌 → ② 打出或弃掉一张手牌</p></div>
+    <div class="tut-section"><h3>🃏 卡牌类型</h3>
+      <div class="tut-card-row"><span class="tut-chip green">🍕 食材 +分</span><span class="tut-chip red">🤢 胃痛 -分</span><span class="tut-chip gold">🔥 辣酱 ×2</span></div>
+      <div class="tut-card-row"><span class="tut-chip purple">😈 嫉妒交换</span><span class="tut-chip purple">🐦‍⬛ 乌鸦偷牌</span><span class="tut-chip purple">🦝 浣熊捡牌</span></div>
+      <div class="tut-card-row"><span class="tut-chip purple">🥊 美食大战</span><span class="tut-chip purple">🚫 阻挡</span><span class="tut-chip red">🏥 卫生检查</span></div>
+    </div>
+    <div class="tut-section"><h3>⚡ 特殊规则</h3>
+      <p>• 食材/胃痛/辣酱可放进<strong>任何人</strong>的餐里</p>
+      <p>• 🚫 阻挡(No Bueno)可阻止别人出的牌</p>
+      <p>• 🏥 抽到卫生检查员，餐被<strong style="color:var(--red)">清空</strong>！</p>
+      <p>• 牌堆空了进入最终回合，然后结算</p>
+    </div>
+    <div class="tut-btns"><button class="btn btn-a" onclick="closeTutorial()">👍 知道了！</button></div>
+  </div>
+</div>
+
+<div id="waiting" class="view">
+  <div class="emoji">✅</div>
+  <div style="font-size:1.4rem;font-weight:700" id="wait-name"></div>
+  <div id="wait-msg" style="color:var(--dim);font-size:1.05rem">已加入！等待主持人开始游戏…</div>
+  <div id="wait-players" style="color:var(--dim);font-size:.9rem"></div>
+</div>
+
+<div id="play" class="view">
+  <div class="top-bar"><div class="tb-turn" id="p-turn"></div><div class="tb-info" id="p-info"></div></div>
+  <div class="status-bar" id="status-bar"></div>
+  <div class="score-strip" id="p-scores"></div>
+  <div class="meal-bar">
+    <div class="meal-header"><span class="meal-title" id="my-meal-label">我的餐</span><span class="meal-pts" id="my-meal-score"></span></div>
+    <div class="meal-visual" id="my-meal-visual"></div>
+  </div>
+  <div class="play-zone" id="play-zone">
+    <div class="hand-wrap" id="hand-wrap">
+      <div class="hand-header"><span class="hand-title" id="hand-label">🃏 手牌</span><span class="hand-hint" id="hand-hint"></span></div>
+      <div class="hand-scroll-wrap" id="hand-scroll-wrap">
+        <span class="scroll-arrow left" id="arr-l">‹</span><span class="scroll-arrow right" id="arr-r">›</span>
+        <div class="hand-scroll" id="hand-scroll"></div>
+      </div>
+    </div>
+    <div class="action-bar" id="action-bar"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONS=['🧑','👩','🧔','👧'],COLORS=['#ff3d6f','#a78bfa','#00e09e','#ffd700'];
+let ws,myId,myName,myIndex=-1,mealType='taco',gameState=null,myState=null,selectedIdx=null,tutorialShown=false;
+
+const tacoProbe = new Image();
+tacoProbe.onerror = function(){ document.body.classList.add('no-taco-img'); };
+tacoProbe.src = '/taco.png';
+
+var ADJ=['贪吃','快乐','迷糊','傲娇','淘气','开心','大胆','超级','幸运','神秘','愤怒','压路','惠学','无敌','暗影','好奇','懒洋洋','吹牛','反骨','礼貌','忙碌','充能','打盹'];
+var ANI=['小猫','小狗','仓鼠','鸭子','兔子','灦蛇','鹦鹉','企鹅','孔雀','树懒','羊驼','海豚','河豚','小鸟','狐狸','狐猴','刺猬','某熊','美洲豹','火烈鸟','鱸鱼','小蛹蛰','大鹅'];
+function rollName(){var n=ADJ[Math.floor(Math.random()*ADJ.length)]+ANI[Math.floor(Math.random()*ANI.length)];document.getElementById('inp-name').value=n;}
+rollName();
+
+const CN={'Order Envy':'嫉妒交换','Crafty Crow':'狡猾乌鸦','Trash Panda':'浣熊翻垃圾',
+  'Food Fight':'美食大战','No Bueno':'阻挡','Health Inspector':'卫生检查员',
+  'Hot Sauce Boss':'辣酱王','Tummy Ache':'胃痛',
+  'Gummy Bears':'小熊软糖','Goldfish':'小金鱼饼干','Candy Corn':'玉米糖','Jelly Beans':'果冻豆',
+  'Pickles':'泡菜','Popcorn':'爆米花','Cotton Candy':'棉花糖','Cheerios':'麦圈',
+  'Mac & Cheese':'芝士通心粉','Cookie Dough':'曲奇面团','Ice Cream':'冰淇淋','Hot Dog':'热狗',
+  'Pizza':'披萨','Pancakes':'松饼','Cupcake':'纸杯蛋糕','French Fries':'薯条',
+  'Month Old Sushi':'过期寿司','Wasabi':'芥末','Lobster':'龙虾','Wagyu Beef':'和牛',
+  'Choco Fondue':'巧克力锅','Fried Squid':'炸鱿鱼','Truffle Butter':'松露黄油','Birthday Cake':'生日蛋糕'};
+function cn(e){return CN[e]||e;}
+
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(proto+'://'+location.host);
+  ws.onopen=()=>{const id=sessionStorage.getItem('tvb_id');if(id)ws.send(JSON.stringify({type:'rejoin',playerId:id}))};
+  ws.onmessage=e=>handleMsg(JSON.parse(e.data));
+  ws.onclose=()=>setTimeout(connect,2000);
+}
+function handleMsg(d){
+  switch(d.type){
+    case'joined':myId=d.id;myName=d.name;sessionStorage.setItem('tvb_id',myId);
+      if(!tutorialShown){tutorialShown=true;showView('tutorial');}else showView('waiting');
+      document.getElementById('wait-name').textContent=myName;break;
+    case'error':toast(d.msg);break;case'toast':toast(d.msg);break;
+    case'lobby':showLobbyOnPhone(d);break;
+    case'state':gameState=d;renderGame();break;
+    case'yourState':myState=d;myIndex=d.myIndex;renderHand();break;
+    case'noBuenoPrompt':showNoBuenoPrompt(d);break;
+    case'pickTrash':showTrashPicker(d);break;
+    case'pickCrow':showCrowPicker(d);break;
+    case'foodFightResult':showFoodFight(d);break;
+    case'cardPlayed':
+      speakCard(d.cardName);
+      if(d.effect)showEmojiRain(d.effect);
+      break;
+    case'noBuenoBlocked':showBlockFX(d.blockerName);break;
+    case'orderEnvySwap':showSwapFX(d.name1,d.name2);break;
+    case'trashPandaPicked':showTrashFX();break;
+    case'gameOver':showGameOver(d);break;
+  }
+}
+function closeTutorial(){showView('waiting');}
+function pickMeal(t){mealType=t;document.getElementById('sel-taco').className=t==='taco'?'on':'';document.getElementById('sel-burrito').className=t==='burrito'?'on':'';}
+function doJoin(){ws.send(JSON.stringify({type:'join',name:document.getElementById('inp-name').value.trim()||'玩家',mealType}))}
+function showLobbyOnPhone(d){if(!myId)return;document.getElementById('wait-players').textContent='已加入: '+d.players.map((p,i)=>ICONS[i]+' '+p.name).join('　')}
+
+function renderMealVisual(meal,emoji){
+  var hs=meal.filter(c=>c.type==='hotsauce').length;
+  var fills=meal.map(function(c,i){var cls='fi';if(c.type==='hotsauce')cls+=' hs';if(c.type==='tummy')cls+=' neg';return '<span class="'+cls+'" style="--float-delay:'+((i%7)*0.14)+'s">'+c.name.split(' ')[0]+'</span>';}).join('');
+  var flames=hs?'<span class="hs-flames">'+'🔥'.repeat(hs)+'</span>':'';
+  if(!fills)fills='<div class="meal-empty">还没有食材…</div>';
+  return '<div class="meal-base"></div><div class="filling-tray">'+flames+fills+'</div>';
+}
+
+function setStatus(msg,type){
+  var sb=document.getElementById('status-bar');
+  if(!msg){sb.className='status-bar';return;}
+  sb.className='status-bar on '+type;sb.textContent=msg;
+}
+
+function renderGame(){
+  if(!gameState)return;showView('play');
+  var keepOverlay=gameState.phase==='noBueno'||gameState.phase==='craftyCrowPick'||gameState.phase==='trashPandaPick'||gameState.phase==='foodFightPick';
+  if(!keepOverlay)hideOverlay();
+  var cp=gameState.players[gameState.currentPlayer],isMyTurn=myState&&myState.isMyTurn;
+  document.getElementById('p-turn').innerHTML=isMyTurn
+    ?'<span style="color:var(--accent);font-size:1.1rem">⚡ 你的回合</span>'
+    :'<span class="pc'+gameState.currentPlayer+'">'+ICONS[gameState.currentPlayer]+' '+esc(cp.name)+'</span>';
+  document.getElementById('p-info').innerHTML='<span class="tb-badge">🃏'+gameState.deckCount+'</span><span class="tb-badge">🗑️'+gameState.trashCount+'</span>'+(gameState.finalRound?'<span class="tb-badge" style="color:var(--red)">⚡终</span>':'');
+  document.getElementById('p-scores').innerHTML=gameState.players.map(function(p,i){
+    var isMe=i===myIndex,active=i===gameState.currentPlayer;
+    return '<div class="ss-item '+(active?'active ':' ')+(isMe?'me':'')+'">'+'<span class="pc'+i+'">'+ICONS[i]+(isMe?' 我':' '+esc(p.name))+'</span><span>'+p.mealEmoji+'</span><span class="ss-score">'+p.score+'</span></div>';
+  }).join('');
+  if(myState){
+    document.getElementById('my-meal-label').textContent='我的 '+(mealType==='taco'?'🌮':'🌯');
+    document.getElementById('my-meal-score').textContent='⭐ '+myState.myScore+'分';
+    document.getElementById('my-meal-visual').innerHTML=renderMealVisual(myState.myMeal,mealType==='taco'?'🌮':'🌯');
+  }
+  if(gameState.phase==='noBueno')setStatus('⏳ 等待其他玩家决定是否使用「阻挡 No Bueno」…','waiting');
+  else if(gameState.phase==='foodFightPick')setStatus('🥊 美食大战！等待赢家选牌…','info');
+  else if(gameState.phase==='trashPandaPick')setStatus('🦝 浣熊翻垃圾中…','info');
+  else if(gameState.phase==='craftyCrowPick')setStatus('🐦‍⬛ 狡猾乌鸦偷牌中…','info');
+  else setStatus('','');
+}
+
+function renderHand(){
+  if(!myState||!gameState)return;renderGame();
+  var isMyTurn=myState.isMyTurn,phase=myState.phase,pz=document.getElementById('play-zone');
+  pz.querySelectorAll('.draw-zone,.wait-zone,.target-zone').forEach(function(e){e.remove()});
+  document.getElementById('hand-label').textContent='🃏 手牌 '+myState.hand.length+'张';
+  var scroll=document.getElementById('hand-scroll');
+  scroll.innerHTML=myState.hand.map(function(c,i){
+    var sel=selectedIdx===i,dis=!isMyTurn||(phase!=='play'&&phase!=='target');
+    var tCls=c.type==='food'?'t-food':c.type==='tummy'?'t-tummy':c.type==='hotsauce'?'t-hotsauce':'t-action';
+    var bCls=c.type==='food'?'food':c.type==='tummy'?'tummy':c.type==='hotsauce'?'hotsauce':'action';
+    var bLbl=c.type==='food'?'食材':c.type==='tummy'?'胃痛':c.type==='hotsauce'?'辣酱':'动作';
+    var vT='',vC='';
+    if(c.type==='food'){vT='+'+c.val+' 分';vC='pos';}
+    else if(c.type==='tummy'){vT=c.val+' 分';vC='neg';}
+    else if(c.type==='hotsauce'){vT='×2 整餐';vC='special';}
+    var en=c.name.split(' ').slice(1).join(' ');
+    return '<div class="card '+tCls+' '+(sel?'sel ':' ')+(dis?'dis':'')+'" style="animation-delay:'+(i*0.08)+'s" onclick="tapCard('+i+')">'
+      +'<div class="card-top"><span class="card-badge '+bCls+'">'+bLbl+'</span><div class="card-emoji">'+c.name.split(' ')[0]+'</div></div>'
+      +'<div class="card-body"><div class="card-name">'+cn(en)+'</div>'
+      +(vT?'<div class="card-val '+vC+'">'+vT+'</div>':'')
+      +'<div class="card-desc">'+(c.desc||'')+'</div></div></div>';
+  }).join('');
+  updateScrollHints();scroll.onscroll=updateScrollHints;
+  var bar=document.getElementById('action-bar'),hint=document.getElementById('hand-hint');
+  if(!isMyTurn){
+    bar.innerHTML='';hint.textContent='';
+    var cp=gameState.players[gameState.currentPlayer];
+    var w=document.createElement('div');w.className='wait-zone';
+    w.innerHTML='<div class="wait-anim"><div class="wait-dot"></div><div class="wait-dot"></div><div class="wait-dot"></div></div><div class="wait-text">等待对手出牌…</div><div class="wait-who">'+ICONS[gameState.currentPlayer]+' '+esc(cp.name)+' 正在思考</div>';
+    pz.appendChild(w);return;
+  }
+  if(phase==='draw'){
+    hint.textContent='';bar.innerHTML='';
+    var d=document.createElement('div');d.className='draw-zone';
+    d.innerHTML='<button class="draw-btn" onclick="sendAction(\'draw\')">🃏</button><div class="draw-label">抽 牌</div><div class="draw-sub">点击抽一张牌</div>';
+    pz.appendChild(d);
+  }else if(phase==='play'){
+    hint.textContent=selectedIdx===null?'👆 选一张牌':'';
+    if(selectedIdx!==null){
+      var c=myState.hand[selectedIdx];var en=c.name.split(' ').slice(1).join(' ');
+      bar.innerHTML='<button class="btn btn-g" style="flex:1;max-width:200px;white-space:nowrap" onclick="playSelected()">✅ 打出</button><button class="btn btn-gr" style="white-space:nowrap" onclick="discardSelected()">🗑️ 弃牌</button>';
+    }else bar.innerHTML='';
+  }else if(phase==='target'){hint.textContent='';bar.innerHTML='';showTargetPicker();}
+  else{bar.innerHTML='';hint.textContent='';}
+}
+function updateScrollHints(){
+  var w=document.getElementById('hand-scroll-wrap'),s=document.getElementById('hand-scroll');
+  var l=s.scrollLeft<10,r=s.scrollLeft+s.clientWidth>=s.scrollWidth-10;
+  w.classList.toggle('no-left',l);w.classList.toggle('no-right',r);
+  document.getElementById('arr-l').style.display=l?'none':'';
+  document.getElementById('arr-r').style.display=r?'none':'';
+}
+function showTargetPicker(){
+  if(!gameState||!myState)return;
+  var ta=myState.targetAction,pz=document.getElementById('play-zone');
+  var title=ta==='placeMeal'?'🎯 放入谁的餐？':ta==='orderEnvy'?'😈 嫉妒交换 <span style="font-size:.7em;opacity:.5">Order Envy</span>':ta==='craftyCrow'?'🐦‍⬛ 选谁的餐下手？':'🎯 选择目标';
+  var cards='';
+  gameState.players.forEach(function(p,i){
+    var isMe=i===myIndex;
+    if((ta==='orderEnvy'||ta==='craftyCrow')&&isMe)return;
+    if(ta==='craftyCrow'&&p.meal.length===0)return;
+    var color=COLORS[i];
+    var mp=p.meal.length===0?'<span style="color:var(--dim);font-size:.7rem">空</span>':p.meal.slice(0,8).map(function(c){return '<span style="font-size:1rem">'+c.name.split(' ')[0]+'</span>';}).join('')+(p.meal.length>8?'…':'');
+    cards+='<div class="target-card" onclick="sendTarget('+i+')" style="border-color:'+color+'30"><div class="tc-avatar" style="border-color:'+color+';background:'+color+'15">'+ICONS[i]+'</div><div class="tc-info"><div class="tc-name pc'+i+'">'+(isMe?'🫵 我自己':esc(p.name))+' '+p.mealEmoji+'</div><div class="tc-meal-preview">'+mp+'</div><div class="tc-score">⭐ '+p.score+'分</div></div></div>';
+  });
+  var el=document.createElement('div');el.className='target-zone';
+  el.innerHTML='<div class="target-title">'+title+'</div><div class="target-grid">'+cards+'</div><button class="btn btn-gr btn-sm" style="margin-top:12px" onclick="cancelSel();sendCancel()">✕ 取消</button>';
+  pz.appendChild(el);
+}
+function tapCard(idx){if(!myState||!myState.isMyTurn||myState.phase!=='play')return;selectedIdx=selectedIdx===idx?null:idx;renderHand();}
+function playSelected(){
+  if(selectedIdx===null)return;
+  var c=myState.hand[selectedIdx];
+  var en=c.name.split(' ').slice(1).join(' ');
+  showCardSplash(c.name.split(' ')[0],cn(en),c.type);
+  speakCard(cn(en));
+  ws.send(JSON.stringify({type:'playCard',cardIndex:selectedIdx}));selectedIdx=null;
+}
+function discardSelected(){
+  if(selectedIdx===null)return;
+  var c=myState.hand[selectedIdx];
+  showDiscardSplash(c.name.split(' ')[0]);
+  ws.send(JSON.stringify({type:'discard',cardIndex:selectedIdx}));selectedIdx=null;
+}
+function showCardSplash(emoji,label,type){
+  var colors={food:'var(--green)',tummy:'var(--red)',hotsauce:'var(--gold)',action:'#a78bfa'};
+  var col=colors[type]||'var(--gold)';
+  var particles='';
+  for(var i=0;i<10;i++){
+    var angle=i*36;
+    var dist=50+Math.random()*40;
+    var dx=Math.cos(angle*Math.PI/180)*dist;
+    var dy=Math.sin(angle*Math.PI/180)*dist;
+    var size=4+Math.random()*6;
+    particles+='<div class="sp" style="width:'+size+'px;height:'+size+'px;background:'+col+';animation-duration:'+(0.4+Math.random()*0.4)+'s;--dx:'+dx+'px;--dy:'+dy+'px"></div>';
+  }
+  var el=document.createElement('div');el.className='card-splash';
+  el.innerHTML='<div class="splash-ring" style="border-color:'+col+'"></div>'
+    +'<div class="splash-particles">'+particles+'</div>'
+    +'<div class="splash-inner"><div class="splash-emoji">'+emoji+'</div><div class="splash-label" style="color:'+col+'">'+label+'</div><div class="splash-sub">✅ 打出！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1000);
+}
+function showDiscardSplash(emoji){
+  var el=document.createElement('div');el.className='discard-splash';
+  el.innerHTML='<div class="discard-inner"><div style="font-size:4rem;opacity:.7">'+emoji+'</div><div style="font-size:1rem;color:var(--dim)">🗑️ 已弃牌</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},700);
+}
+function cancelSel(){selectedIdx=null;renderHand();}
+function sendAction(a){ws.send(JSON.stringify({type:a}));}
+function sendTarget(pi){ws.send(JSON.stringify({type:'selectTarget',playerIndex:pi}));selectedIdx=null;}
+function sendCancel(){ws.send(JSON.stringify({type:'cancelAction'}));}
+
+function showNoBuenoPrompt(d){
+  var en=d.card.name.split(' ').slice(1).join(' ');
+  var cardType=d.card.type;
+  var effectText='';
+  if(cardType==='food')effectText='<span style="color:var(--green)">+'+d.card.val+' 分食材</span> 将被放入某人的餐中';
+  else if(cardType==='tummy')effectText='<span style="color:var(--red)">'+d.card.val+' 分胃痛</span> 将被放入某人的餐中';
+  else if(cardType==='hotsauce')effectText='<span style="color:var(--gold)">×2 辣酱</span> 将使某人的餐翻倍';
+  else if(d.card.action==='orderEnvy')effectText='将<span style="color:#a78bfa">交换你和对手的餐+手牌</span>';
+  else if(d.card.action==='craftyCrow')effectText='将<span style="color:#a78bfa">从对手餐中偷走一张卡</span>';
+  else if(d.card.action==='trashPanda')effectText='将<span style="color:#a78bfa">从弃牌堆捡一张牌</span>';
+  else effectText=esc(d.desc);
+  document.getElementById('modal').innerHTML='<h2>🚫 要阻挡吗？</h2>'
+    +'<p style="margin-bottom:14px"><strong class="pc'+(gameState?gameState.currentPlayer:0)+'">'+esc(d.playerName)+'</strong> 打出了：</p>'
+    +'<div style="background:rgba(255,255,255,.04);border-radius:16px;padding:18px;margin:0 auto 16px;max-width:220px;border:2px solid rgba(255,255,255,.08)">'
+    +'<div style="font-size:3.5rem;margin-bottom:8px">'+d.card.name.split(' ')[0]+'</div>'
+    +'<div style="font-weight:700;font-size:1.2rem;margin-bottom:2px">'+cn(en)+'</div>'
+    +'<div style="font-size:.72rem;color:var(--dim);margin-bottom:8px">'+en+'</div>'
+    +'<div style="font-size:.85rem;line-height:1.4">'+effectText+'</div></div>'
+    +'<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:14px">'
+    +'<button class="btn btn-a" style="width:100%;max-width:260px;white-space:nowrap" onclick="ws.send(JSON.stringify({type:\'noBuenoBlock\'}));hideOverlay()">🚫 使用阻挡牌！</button>'
+    +'<button class="btn btn-gr" style="width:100%;max-width:260px;white-space:nowrap" onclick="ws.send(JSON.stringify({type:\'noBuenoPass\'}));hideOverlay()">✅ 不阻挡，放行</button></div>'
+    +'<p style="font-size:.68rem;color:var(--dim);margin-top:12px">⏱ 15秒内未响应将自动放行</p>';
+  showOverlay();
+}
+function showTrashPicker(d){
+  var cards=d.trash.map(function(c,i){var en=c.name.split(' ').slice(1).join(' ');
+    return '<div class="pick-item" onclick="ws.send(JSON.stringify({type:\'pickTrash\',cardIndex:'+i+'}));hideOverlay()">'
+    +'<div style="font-size:2.2rem;margin-bottom:6px">'+c.name.split(' ')[0]+'</div>'
+    +'<div style="font-weight:700;font-size:.9rem">'+cn(en)+'</div>'
+    +'<div style="font-size:.62rem;color:var(--dim)">'+en+'</div>'
+    +'<div style="font-size:.6rem;color:var(--dim);margin-top:4px">'+(c.desc||'')+'</div></div>';}).join('');
+  document.getElementById('modal').innerHTML='<h2>🦝 浣熊翻垃圾 <span style="font-size:.55em;opacity:.4">Trash Panda</span></h2><p>从弃牌堆选一张加入手牌</p><div class="pick-grid">'+cards+'</div><button class="btn btn-gr btn-sm" onclick="cancelSel();sendCancel();hideOverlay()">取消</button>';
+  showOverlay();
+}
+function showCrowPicker(d){
+  var cards=d.meal.map(function(c,i){
+    var vs=c.type==='hotsauce'?'×2':(c.val>0?'+'+c.val:''+c.val);
+    var en=c.name.split(' ').slice(1).join(' ');
+    var bgCls=c.type==='food'?'rgba(0,224,158,.08)':c.type==='tummy'?'rgba(255,71,87,.08)':c.type==='hotsauce'?'rgba(255,215,0,.08)':'rgba(167,139,250,.08)';
+    var borderCls=c.type==='food'?'rgba(0,224,158,.2)':c.type==='tummy'?'rgba(255,71,87,.2)':c.type==='hotsauce'?'rgba(255,215,0,.2)':'rgba(167,139,250,.2)';
+    return '<div class="pick-item" style="background:'+bgCls+';border:2px solid '+borderCls+';min-width:110px" onclick="ws.send(JSON.stringify({type:\'pickCrow\',cardIndex:'+i+'}));hideOverlay()">'
+    +'<div style="font-size:2.5rem;margin-bottom:4px">'+c.name.split(' ')[0]+'</div>'
+    +'<div style="font-weight:700;font-size:.95rem">'+cn(en)+'</div>'
+    +'<div style="color:var(--gold);font-weight:700;font-size:1rem;margin:4px 0">'+vs+'</div>'
+    +'<div style="font-size:.68rem;color:rgba(255,255,255,.5);line-height:1.3;margin-bottom:4px">'+(c.desc||'')+'</div>'
+    +'<div style="font-size:.65rem;color:var(--accent)">👆 点击偷走</div></div>';}).join('');
+  document.getElementById('modal').innerHTML='<h2>🐦‍⬛ 偷哪张？</h2>'
+    +'<p style="margin-bottom:4px">从 <strong>'+esc(d.targetName)+'</strong> 的 <strong>餐里</strong> 选一张偷到你的餐中：</p>'
+    +'<p style="font-size:.72rem;color:var(--dim);margin-bottom:10px">⚠️ 注意：偷的是对方餐中已有的食材，不是手牌</p>'
+    +'<div class="pick-grid">'+cards+'</div>'
+    +'<button class="btn btn-gr btn-sm" onclick="cancelSel();sendCancel();hideOverlay()">取消</button>';
+  showOverlay();
+}
+function showFoodFight(d){
+  var isWinner=!d.viewOnly&&d.winnerIndex===myIndex;
+  var myCardIdx=-1;
+  d.flipped.forEach(function(f,idx){if(f.playerIndex===myIndex)myCardIdx=idx;});
+  var cards=d.flipped.map(function(f,idx){
+    var isW=f.playerIndex===d.winnerIndex;var en=f.card.name.split(' ').slice(1).join(' ');
+    var isMine=f.playerIndex===myIndex;
+    return '<div class="ff-card '+(isW?'win':'')+'" id="ff-'+idx+'" '+(isMine?'onclick="flipMyFF('+idx+')" style="cursor:pointer"':'')+'>'+
+      '<div class="ff-back" style="'+(isMine?'':'')+'">🃏'+(isMine?'<div style=\"font-size:.7rem;margin-top:6px;color:var(--accent);font-weight:700\">👆 点击翻牌！</div>':'<div style=\"font-size:.7rem;margin-top:6px;color:var(--dim)\">'+ICONS[f.playerIndex]+' '+esc(f.playerName)+'</div>')+'</div><div class="ff-front">'
+      +'<div style="font-size:.8rem;margin-bottom:4px" class="pc'+f.playerIndex+'">'+ICONS[f.playerIndex]+' '+esc(f.playerName)+'</div>'
+      +'<div style="font-size:2.8rem;margin:8px 0">'+f.card.name.split(' ')[0]+'</div>'
+      +'<div style="font-weight:700;font-size:.9rem">'+cn(en)+'</div>'
+      +'<div style="font-size:1.1rem;color:var(--gold);margin-top:6px;font-weight:700">'+(f.card.type==='food'?'+'+f.card.val+'分':'0分')+'</div>'
+      +(isW?'<div style="color:var(--gold);font-weight:800;font-size:1.3rem;margin-top:4px">🏆 胜</div>':'')
+      +'</div></div>';
+  }).join('');
+  var pb='';
+  if(isWinner){pb=d.flipped.map(function(f,i){var en=f.card.name.split(' ').slice(1).join(' ');
+    return '<button class="btn btn-sm '+(i===d.winnerIndex?'btn-gold':'btn-gr')+'" style="margin:4px" onclick="ws.send(JSON.stringify({type:\'foodFightPick\',cardIndex:'+i+'}));hideOverlay()">'+f.card.name.split(' ')[0]+' '+cn(en)+'</button>';}).join('');}
+  document.getElementById('modal').innerHTML='<h2>🥊 美食大战！</h2>'
+    +'<h3>👆 点击你的牌翻开！</h3><div class="ff-stage" id="ff-stage">'+cards+'</div>'
+    +'<div id="ff-result" style="display:none">'
+    +(isWinner?'<p style="font-weight:600;margin-top:8px">你赢了！选一张加入手牌：</p><div style="display:flex;flex-wrap:wrap;justify-content:center">'+pb+'</div>'
+    :'<p style="color:var(--dim)">等待赢家选牌…</p>')+'</div>';
+  showOverlay();
+  window._ffData=d;window._ffMyRevealed=false;
+  if(myCardIdx<0){window._ffMyRevealed=true;revealAllFF(d);}
+}
+function flipMyFF(idx){
+  if(window._ffMyRevealed)return;window._ffMyRevealed=true;
+  var el=document.getElementById('ff-'+idx);if(el)el.classList.add('revealed');
+  setTimeout(function(){revealAllFF(window._ffData);},600);
+}
+function revealAllFF(d){
+  d.flipped.forEach(function(f,idx){
+    setTimeout(function(){var el=document.getElementById('ff-'+idx);if(el)el.classList.add('revealed');},300+idx*400);
+  });
+  setTimeout(function(){var r=document.getElementById('ff-result');if(r)r.style.display='block';},300+d.flipped.length*400+200);
+}
+function showGameOver(d){
+  var medals=['🥇','🥈','🥉','4️⃣'];
+  var rows=d.rankings.map(function(r,i){var isMe=r.index===myIndex;var mi=r.meal.length===0?'':r.meal.map(function(c){return c.name.split(' ')[0];}).join('');
+    return '<div class="sb-row '+(r.isWinner?'sb-winner':'')+'"><span class="sb-rank">'+medals[i]+'</span><span class="sb-name pc'+r.index+'">'+ICONS[r.index]+' '+(isMe?'我':esc(r.name))+' '+r.mealEmoji+'</span><span class="sb-pts">'+r.score+'分</span></div><div style="font-size:.8rem;padding:0 0 6px 34px;opacity:.5">'+mi+'</div>';}).join('');
+  var w=d.rankings.find(function(r){return r.isWinner;}),wMe=w&&w.index===myIndex;
+  document.getElementById('modal').innerHTML='<h2>'+(d.rankings.filter(function(r){return r.isWinner;}).length>1?'🤝 平局！':wMe?'🎉 你赢了！':'😢 '+esc(w.name)+' 获胜')+'</h2><div style="margin:16px 0">'+rows+'</div><button class="btn btn-a" onclick="ws.send(JSON.stringify({type:\'newGame\'}));hideOverlay()">🔄 再来一局</button>';
+  showOverlay();
+}
+function showView(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});document.getElementById(id).classList.add('on');}
+function showOverlay(){document.getElementById('overlay').classList.add('on');}
+function hideOverlay(){document.getElementById('overlay').classList.remove('on');}
+function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2800);}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function speakCard(name){try{var u=new SpeechSynthesisUtterance(name);u.lang='zh-CN';u.rate=1;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function showEmojiRain(emoji){
+  var el=document.createElement('div');el.className='emoji-rain';
+  var drops='';
+  for(var i=0;i<20;i++){
+    var left=Math.random()*95;var dur=1+Math.random()*1.5;var delay=Math.random()*0.6;var size=1.5+Math.random()*1.5;
+    drops+='<div class="rain-drop" style="left:'+left+'%;animation-duration:'+dur+'s;animation-delay:'+delay+'s;font-size:'+size+'rem">'+emoji+'</div>';
+  }
+  el.innerHTML=drops;document.body.appendChild(el);
+  setTimeout(function(){el.remove();},3000);
+}
+function showBlockFX(name){
+  var el=document.createElement('div');el.className='block-fx';
+  el.innerHTML='<div class="block-inner"><div style="font-size:5rem">🚫</div><div style="font-size:1.3rem;font-weight:700;color:var(--red);margin-top:8px">'+esc(name)+' 阻挡了！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1000);
+}
+function showSwapFX(n1,n2){
+  var el=document.createElement('div');el.className='swap-fx';
+  el.innerHTML='<div class="swap-inner"><div style="font-size:1.1rem;font-weight:600">'+esc(n1)+'</div><div class="swap-arrows">🔄</div><div style="font-size:1.1rem;font-weight:600">'+esc(n2)+'</div><div style="font-size:.85rem;color:var(--dim);margin-top:4px">餐和手牌交换！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},1200);
+}
+function showTrashFX(){
+  var el=document.createElement('div');el.className='card-splash';
+  el.innerHTML='<div class="splash-inner"><div class="splash-emoji">🦝</div><div class="splash-label" style="color:#a78bfa">翻到宝贝了！</div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();},900);
+}
+connect();
+</script>
+</body>
+</html>
